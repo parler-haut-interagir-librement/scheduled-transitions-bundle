@@ -1,12 +1,27 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/scheduled-transitions-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.1-alpha - 2026-12-01
+
+### Changed
+
+- Requires the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6), and of each development
+  requirement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+- The schedule `phil_transitions` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.phil_transitions` of Symfony 8.2, so that a worker that
+  restarts resumes where the last one stopped, sends a missed run once, and runs under the lock
+  `scheduler_phil_transitions` of `lock.factory` when that service exists. The application's own
+  `scheduler.schedules.phil_transitions` passes over these options; the doc says how to share the pool and the lock
+  between hosts.
+
 ## 0.2.0-alpha - 2026-11-18
 
-The next version is 0.2.0-alpha: the keys of the scheduled transitions compare byte by byte on MySQL and MariaDB. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+The keys of the scheduled transitions compare byte by byte on MySQL and MariaDB. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
 
 ### Added
 
