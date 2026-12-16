@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=916e34e992387160e3702f24a5e6c7f45b7d37b87e679d318d518804d4d7490f -->
+<!-- phil-dev source-sha256=b9108750f61533d1dc56a95db73f789854f89a24783c3d5ad077eae2e237bba2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,14 +7,21 @@ Tous les changements notables de `phil/scheduled-transitions-bundle` sont consig
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.2-alpha - 2026-12-16
 
-La prochaine version est la 0.2.1-alpha.
+### Sécurité
+
+- Une transition reportée à plus tard après qu'une exécution l'a choisie attend désormais son nouveau moment : la
+  réservation ne vérifiait que l'état et la réservation de la ligne, si bien qu'une publication reportée pendant une
+  exécution pouvait être appliquée — la page publiée — avant sa nouvelle date. `ScheduledTransitionRepository::claim()`
+  vérifie aussi, dans son seul `UPDATE`, que le moment est encore celui que l'exécution a lu et qu'il est venu.
+
+## 0.2.1-alpha - 2026-12-01
 
 ### Modifié
 
-- Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6), and of each development
-  requirement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+- Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6), et de chaque dépendance
+  de développement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
 - La planification `phil_transitions` a un état par défaut : le bundle ajoute en tête `stateful: true` et
   `process_only_last_missed_run: true` à `scheduler.schedules.phil_transitions` de Symfony 8.2, pour qu'un *worker* qui
   redémarre reprenne où le précédent s'est arrêté, envoie une seule fois une exécution manquée, et tourne sous le verrou
