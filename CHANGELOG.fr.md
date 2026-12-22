@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59e065666dc09386f178340afc4144e4b152ee6161259dabab4a1b00bf7c891a -->
+<!-- phil-dev source-sha256=7769763b4d5fce497b47c9a782260d8d3ad5720f7ec47bb066d895bf1cf3bf45 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/scheduled-transitions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-22
+
+### Ajouté
+
+- Les lots de transitions (les pages d'un lancement), appliqués ensemble dans une seule transaction, à leur moment ou
+  à la main, ou pas du tout : `Scheduler::scheduleBatch()`, `pendingInBatch()`, `applyBatch()` et `cancelBatch()`,
+  avec `BatchEntry`. Une transition qui échoue défait le lot, dont les transitions sont ensuite retentées ensemble. La
+  table `phil_scheduled_transition` gagne une colonne `batch` facultative (64), indexée : les migrations de
+  l'application l'ajoutent.
+- `TransitionStatus::Stale` et `StaleTransition` : un gestionnaire la lance pour une transition qui ne s'applique plus,
+  aussitôt classée périmée et plus jamais tentée. `RunReport` compte les transitions périmées, et la commande les
+  affiche.
+
+### Modifié
+
+- `WorkflowTransitionHandler` interroge `Workflow::can()` avant d'appliquer : une transition que le workflow refuse (la
+  page déjà publiée à la main) est périmée au lieu d'être une tentative échouée retentée jusqu'à `max_attempts`.
+- `phil:scheduled-transitions:run` échoue aussi quand une transition a été trouvée périmée.
+- `ScheduledTransitionRepository` gagne `pendingInBatch()` et `atomically()` : un stockage propre à l'application les
+  implémente.
+
+### Corrigé
+
+- La réservation d'une transition dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau
+  qui en a un : l'écart était d'une heure.
 
 ## 0.2.3-alpha - 2026-12-18
 
